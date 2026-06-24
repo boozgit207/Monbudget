@@ -3,6 +3,7 @@ const PREFIX = "mb_";
 const ALL_KEYS = [
   "transactions",
   "budgets",
+  "totalBudget",
   "goals",
   "categories",
   "debts",
@@ -37,7 +38,7 @@ export const storage = {
   exportAll: () => {
     const data: Record<string, unknown> = {};
     ALL_KEYS.forEach((k) => {
-      data[k] = storage.get(k, k === "budgets" ? {} : []);
+      data[k] = storage.get(k, k === "budgets" ? {} : k === "totalBudget" ? 0 : []);
     });
     data.exportedAt = new Date().toISOString();
     const blob = new Blob([JSON.stringify(data, null, 2)], {

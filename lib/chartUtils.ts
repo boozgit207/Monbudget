@@ -1,8 +1,9 @@
 import type { Transaction, Debt } from "@/context/AppContext";
+import { parseLocalDate } from "@/lib/dateUtils";
 
 export function buildDailyBalanceSeries(transactions: Transaction[]) {
   const sorted = [...transactions].sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+    (a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime()
   );
   return sorted.reduce<
     { date: string; solde: number; revenus: number; depenses: number }[]
@@ -22,7 +23,7 @@ export function buildDailyBalanceSeries(transactions: Transaction[]) {
 
 export function buildCumulativeSeries(transactions: Transaction[]) {
   const sorted = [...transactions].sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+    (a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime()
   );
   return sorted.reduce<
     { date: string; cumRevenus: number; cumDepenses: number }[]
@@ -44,7 +45,7 @@ export function buildCategoryTrend(
 ) {
   const filtered = transactions
     .filter((t) => t.category === categoryId && t.type === "expense")
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    .sort((a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime());
 
   return filtered.reduce<{ date: string; montant: number }[]>((acc, t) => {
     const prev = acc.length > 0 ? acc[acc.length - 1].montant : 0;
@@ -67,14 +68,15 @@ export function buildWeeklyCashflow(transactions: Transaction[]) {
   const weeks = [1, 2, 3, 4, 5];
   const now = new Date();
   const thisMonth = transactions.filter((t) => {
-    const d = new Date(t.date);
+    const d = parseLocalDate(t.date);
     return (
       d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
     );
   });
 
   return weeks.map((week) => {
-    const getWeek = (dateStr: string) => Math.ceil(new Date(dateStr).getDate() / 7);
+    const getWeek = (dateStr: string) =>
+      Math.ceil(parseLocalDate(dateStr).getDate() / 7);
     const rev = thisMonth
       .filter((t) => t.type === "income" && getWeek(t.date) === week)
       .reduce((s, t) => s + t.amount, 0);

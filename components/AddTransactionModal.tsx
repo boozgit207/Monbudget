@@ -5,6 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import type { TransactionType } from "@/context/AppContext";
+import { getLocalDateString } from "@/lib/dateUtils";
 
 interface AddTransactionModalProps {
   onClose: () => void;
@@ -14,14 +15,12 @@ export default function AddTransactionModal({
   onClose,
 }: AddTransactionModalProps) {
   const { categories, addTransaction } = useApp();
-  const today = new Date().toISOString().split("T")[0];
-
   const [form, setForm] = useState({
     description: "",
     amount: "",
     type: "expense" as TransactionType,
     category: "",
-    date: today,
+    date: getLocalDateString(),
   });
 
   const availableCategories = categories.filter((c) =>

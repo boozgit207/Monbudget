@@ -2,6 +2,18 @@ import type { Transaction } from "@/context/AppContext";
 
 export type Period = "day" | "week" | "month" | "all";
 
+export function getLocalDateString(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function parseLocalDate(dateStr: string): Date {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
 export function filterByPeriod(
   transactions: Transaction[],
   period: Period
@@ -9,7 +21,7 @@ export function filterByPeriod(
   const now = new Date();
 
   return transactions.filter((t) => {
-    const d = new Date(t.date);
+    const d = parseLocalDate(t.date);
 
     switch (period) {
       case "day":
@@ -36,7 +48,7 @@ export function filterByPeriod(
 }
 
 export function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("fr-FR", {
+  return parseLocalDate(dateStr).toLocaleDateString("fr-FR", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -44,7 +56,7 @@ export function formatDate(dateStr: string): string {
 }
 
 export function daysUntil(dateStr: string): number {
-  const target = new Date(dateStr);
+  const target = parseLocalDate(dateStr);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   target.setHours(0, 0, 0, 0);
@@ -52,7 +64,7 @@ export function daysUntil(dateStr: string): number {
 }
 
 export function addRecurrence(dateStr: string, recurrence: string): string {
-  const d = new Date(dateStr);
+  const d = parseLocalDate(dateStr);
   switch (recurrence) {
     case "weekly":
       d.setDate(d.getDate() + 7);
@@ -66,7 +78,7 @@ export function addRecurrence(dateStr: string, recurrence: string): string {
     default:
       return dateStr;
   }
-  return d.toISOString().split("T")[0];
+  return getLocalDateString(d);
 }
 
 export function groupByDate(
@@ -88,10 +100,10 @@ export function fillDateRange(
   values: Record<string, number>
 ): { date: string; value: number }[] {
   const result: { date: string; value: number }[] = [];
-  const cur = new Date(start);
-  const endDate = new Date(end);
+  const cur = parseLocalDate(start);
+  const endDate = parseLocalDate(end);
   while (cur <= endDate) {
-    const key = cur.toISOString().split("T")[0];
+    const key = getLocalDateString(cur);
     result.push({ date: key.slice(5), value: values[key] || 0 });
     cur.setDate(cur.getDate() + 1);
   }
@@ -103,7 +115,7 @@ export function getMonthRange(): { start: string; end: string } {
   const start = new Date(now.getFullYear(), now.getMonth(), 1);
   const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   return {
-    start: start.toISOString().split("T")[0],
-    end: end.toISOString().split("T")[0],
+    start: getLocalDateString(start),
+    end: getLocalDateString(end),
   };
 }

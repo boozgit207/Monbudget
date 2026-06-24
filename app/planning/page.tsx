@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import { useApp } from "@/context/AppContext";
 import type { Recurrence } from "@/context/AppContext";
-import { formatDate, daysUntil } from "@/lib/dateUtils";
+import { formatDate, daysUntil, getLocalDateString, parseLocalDate } from "@/lib/dateUtils";
 import { formatFCFA } from "@/lib/formatters";
 
 const TASK_CATEGORIES = [
@@ -40,7 +40,7 @@ export default function PlanningPage() {
     title: "",
     emoji: "📅",
     category: "coiffure",
-    date: new Date().toISOString().split("T")[0],
+    date: getLocalDateString(),
     recurrence: "monthly" as Recurrence,
     amount: "",
     notes: "",
@@ -49,7 +49,7 @@ export default function PlanningPage() {
   const sorted = useMemo(
     () =>
       [...scheduledTasks].sort(
-        (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+        (a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime()
       ),
     [scheduledTasks]
   );
@@ -83,7 +83,7 @@ export default function PlanningPage() {
       title: "",
       emoji: "📅",
       category: "coiffure",
-      date: new Date().toISOString().split("T")[0],
+      date: getLocalDateString(),
       recurrence: "monthly",
       amount: "",
       notes: "",

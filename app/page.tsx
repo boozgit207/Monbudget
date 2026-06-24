@@ -29,7 +29,7 @@ import StatCard from "@/components/StatCard";
 import ThemeToggle from "@/components/ThemeToggle";
 import TransactionItem from "@/components/TransactionItem";
 import { formatFCFA } from "@/lib/formatters";
-import { daysUntil, formatDate } from "@/lib/dateUtils";
+import { daysUntil, formatDate, parseLocalDate } from "@/lib/dateUtils";
 import {
   buildWeeklyCashflow,
   buildDailyBalanceSeries,
@@ -42,7 +42,7 @@ export default function Dashboard() {
   const { income, expenses, balance, weeklyData } = useMemo(() => {
     const now = new Date();
     const thisMonth = transactions.filter((t) => {
-      const d = new Date(t.date);
+      const d = parseLocalDate(t.date);
       return (
         d.getMonth() === now.getMonth() &&
         d.getFullYear() === now.getFullYear()
@@ -76,7 +76,7 @@ export default function Dashboard() {
     () =>
       [...scheduledTasks]
         .filter((t) => daysUntil(t.date) >= 0)
-        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+        .sort((a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime())
         .slice(0, 4),
     [scheduledTasks]
   );

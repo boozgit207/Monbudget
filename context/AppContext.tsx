@@ -8,7 +8,7 @@ import {
   useCallback,
 } from "react";
 import { storage } from "@/lib/storage";
-import { addRecurrence } from "@/lib/dateUtils";
+import { addRecurrence, getLocalDateString } from "@/lib/dateUtils";
 
 export type TransactionType = "income" | "expense";
 export type Recurrence = "none" | "weekly" | "monthly" | "yearly";
@@ -72,10 +72,12 @@ export interface AppData {
 }
 
 interface AppContextValue extends AppData {
+  totalBudget: number;
   addTransaction: (tx: Omit<Transaction, "id">) => void;
   deleteTransaction: (id: string) => void;
   addCategory: (cat: Omit<Category, "id">) => void;
   setBudget: (catId: string, amount: number) => void;
+  setTotalBudget: (amount: number) => void;
   addGoal: (goal: Omit<Goal, "id" | "saved">) => void;
   contributeToGoal: (goalId: string, amount: number) => void;
   addDebt: (debt: Omit<Debt, "id" | "remaining" | "payments">) => void;
@@ -103,6 +105,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [budgets, setBudgets] = useState<BudgetMap>({});
+  const [totalBudget, setTotalBudgetState] = useState(0);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
   const [debts, setDebts] = useState<Debt[]>([]);
@@ -113,6 +116,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const id = requestAnimationFrame(() => {
       setTransactions(storage.get("transactions", []));
       setBudgets(storage.get("budgets", {}));
+      setTotalBudgetState(storage.get("totalBudget", 0));
       setGoals(storage.get("goals", []));
       setCategories(storage.get("categories", DEFAULT_CATEGORIES));
       setDebts(storage.get("debts", []));
@@ -131,6 +135,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!loaded) return;
     storage.set("budgets", budgets);
   }, [budgets, loaded]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    storage.set("totalBudget", totalBudget);
+  }, [totalBudget, loaded]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -157,7 +166,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       {
         ...tx,
         id: Date.now().toString(),
-        date: tx.date || new Date().toISOString().split("T")[0],
+        date: tx.date || getLocalDateString(),
       },
       ...prev,
     ]);
@@ -174,6 +183,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const setBudget = useCallback((catId: string, amount: number) => {
     setBudgets((prev) => ({ ...prev, [catId]: Number(amount) }));
+  }, []);
+
+  const setTotalBudget = useCallback((amount: number) => {
+    setTotalBudgetState(Number(amount));
   }, []);
 
   const addGoal = useCallback((goal: Omit<Goal, "id" | "saved">) => {
@@ -211,7 +224,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const payDebt = useCallback((id: string, amount: number) => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = getLocalDateString();
     setDebts((prev) =>
       prev.map((d) => {
         if (d.id !== id) return d;
@@ -249,6 +262,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const reloadFromStorage = useCallback(() => {
     setTransactions(storage.get("transactions", []));
     setBudgets(storage.get("budgets", {}));
+    setTotalBudgetState(storage.get("totalBudget", 0));
     setGoals(storage.get("goals", []));
     setCategories(storage.get("categories", DEFAULT_CATEGORIES));
     setDebts(storage.get("debts", []));
@@ -276,6 +290,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       value={{
         transactions,
         budgets,
+        totalBudget,
         goals,
         categories,
         debts,
@@ -284,6 +299,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         deleteTransaction,
         addCategory,
         setBudget,
+        setTotalBudget,
         addGoal,
         contributeToGoal,
         addDebt,
